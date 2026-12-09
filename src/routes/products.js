@@ -1,19 +1,19 @@
 import { Router } from 'express';
 import {
-  getAllProducts,
-  getProductById,
-  createProduct,
-  updateProduct,
-  deleteProduct,
+  getAllProductsHandler,
+  getProductByIdHandler,
+  createProductHandler,
+  updateProductHandler,
+  deleteProductHandler,
 } from '../controllers/productController.js';
 import { validateCreate, validateUpdate, validateFilters } from '../validators/productValidator.js';
 
 const router = Router();
 
-router.get('/', validateFilters, getAllProducts);
-router.get('/:id', getProductById);
-router.post('/', validateCreate, createProduct);
-router.patch('/:id', validateUpdate, updateProduct);
-router.delete('/:id', deleteProduct);
+router.get('/', validateFilters, getAllProductsHandler);
+router.get('/:id', getProductByIdHandler);
+router.post('/', validateCreate, createProductHandler);
+router.patch('/:id', validateUpdate, updateProductHandler);
+router.delete('/:id', deleteProductHandler);
 
 export default router;
