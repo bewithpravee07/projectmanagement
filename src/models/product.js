@@ -82,6 +82,11 @@ class ProductStore {
         (p.description && p.description.toLowerCase().includes(searchLower))
       );
     }
+    if (filters.inStock === 'true') {
+      results = results.filter(p => p.stock > 0);
+    } else if (filters.inStock === 'false') {
+      results = results.filter(p => p.stock === 0);
+    }
 
     return results.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }
