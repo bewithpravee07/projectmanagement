@@ -52,7 +52,14 @@ async function updateProduct(req, res) {
 async function deleteProduct(req, res) {
   const { id } = req.params;
   productStore.delete(id);
-  const { response, statusCode } = createResponse(true, { message: 'Product deleted successfully' });
+  const { response, statusCode } = createResponse(true, { message: 'Product archived successfully' });
+  res.status(statusCode).json(response);
+}
+
+async function restoreProduct(req, res) {
+  const { id } = req.params;
+  productStore.restore(id);
+  const { response, statusCode } = createResponse(true, { message: 'Product restored successfully' });
   res.status(statusCode).json(response);
 }
 
@@ -61,3 +68,4 @@ export const getProductByIdHandler = catchAsync(getProductById);
 export const createProductHandler = catchAsync(createProduct);
 export const updateProductHandler = catchAsync(updateProduct);
 export const deleteProductHandler = catchAsync(deleteProduct);
+export const restoreProductHandler = catchAsync(restoreProduct);

@@ -37,6 +37,14 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json(response);
   }
 
+  if (err.statusCode && err.statusCode < 500) {
+    const response = createErrorResponse(false, {
+      message: err.message || 'Bad Request',
+      code: err.code || 'BAD_REQUEST',
+    }, err.statusCode);
+    return res.status(err.statusCode).json(response);
+  }
+
   const response = createErrorResponse(false, {
     message: err.message || 'Internal Server Error',
     code: 'INTERNAL_ERROR',

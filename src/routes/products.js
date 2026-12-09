@@ -5,6 +5,7 @@ import {
   createProductHandler,
   updateProductHandler,
   deleteProductHandler,
+  restoreProductHandler,
 } from '../controllers/productController.js';
 import { validateCreate, validateUpdate, validateFilters } from '../validators/productValidator.js';
 
@@ -15,5 +16,6 @@ router.get('/:id', getProductByIdHandler);
 router.post('/', validateCreate, createProductHandler);
 router.patch('/:id', validateUpdate, updateProductHandler);
 router.delete('/:id', deleteProductHandler);
+router.delete('/:id/restore', restoreProductHandler);
 
 export default router;

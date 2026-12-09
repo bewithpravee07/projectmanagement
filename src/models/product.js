@@ -62,6 +62,9 @@ class ProductStore {
   findAll(filters = {}) {
     let results = Array.from(this.products.values());
 
+    // Exclude archived products by default
+    results = results.filter(p => p.archivedAt === null || p.archivedAt === undefined);
+
     if (filters.category) {
       results = results.filter(p => p.category === filters.category);
     }
@@ -92,11 +95,19 @@ class ProductStore {
   }
 
   findById(id) {
-    return this.products.get(id) || null;
+    const product = this.products.get(id) || null;
+    if (product && (product.archivedAt === null || product.archivedAt === undefined)) {
+      return product;
+    }
+    return null;
   }
 
   findBySku(sku) {
-    return Array.from(this.products.values()).find(p => p.sku === sku) || null;
+    const product = Array.from(this.products.values()).find(p => p.sku === sku) || null;
+    if (product && (product.archivedAt === null || product.archivedAt === undefined)) {
+      return product;
+    }
+    return null;
   }
 
   create(data) {
@@ -120,6 +131,7 @@ class ProductStore {
       status: data.status || 'active',
       createdAt: now,
       updatedAt: now,
+      archivedAt: null,
     };
 
     this.products.set(product.id, product);
@@ -128,7 +140,7 @@ class ProductStore {
 
   update(id, patch) {
     const existing = this.products.get(id);
-    if (!existing) {
+    if (!existing || existing.archivedAt !== null && existing.archivedAt !== undefined) {
       const error = new Error('Product not found');
       error.statusCode = 404;
       throw error;
@@ -161,12 +173,32 @@ class ProductStore {
 
   delete(id) {
     const existing = this.products.get(id);
+    if (!existing || existing.archivedAt !== null && existing.archivedAt !== undefined) {
+      const error = new Error('Product not found');
+      error.statusCode = 404;
+      throw error;
+    }
+    existing.archivedAt = new Date();
+    existing.updatedAt = new Date();
+    this.products.set(id, existing);
+    return true;
+  }
+
+  restore(id) {
+    const existing = this.products.get(id);
     if (!existing) {
       const error = new Error('Product not found');
       error.statusCode = 404;
       throw error;
     }
-    this.products.delete(id);
+    if (existing.archivedAt === null || existing.archivedAt === undefined) {
+      const error = new Error('Product is not archived');
+      error.statusCode = 400;
+      throw error;
+    }
+    existing.archivedAt = null;
+    existing.updatedAt = new Date();
+    this.products.set(id, existing);
     return true;
   }
 }
