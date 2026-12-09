@@ -16,7 +16,7 @@ export function errorHandler(err, req, res, next) {
     const response = createErrorResponse(false, {
       message: 'Validation failed',
       code: 'VALIDATION_ERROR',
-      details: err.errors,
+      errors: err.errors,
     }, err.statusCode || 400);
     return res.status(err.statusCode || 400).json(response);
   }
